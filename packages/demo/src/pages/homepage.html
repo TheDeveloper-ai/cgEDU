@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>cgEDU</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			:root {
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				min-height: 100vh;
+				font-family: "Inter", system-ui, -apple-system, sans-serif;
+				background: radial-gradient(
+						circle at 18% 22%,
+						rgba(239, 68, 68, 0.25) 0%,
+						transparent 46%
+					),
+					radial-gradient(
+						circle at 82% 24%,
+						rgba(16, 185, 129, 0.22) 0%,
+						transparent 48%
+					),
+					#07080d;
+				color: #f5f6fa;
+				display: grid;
+				place-items: start center;
+				padding: 36px 20px;
+			}
+			.sheet {
+				width: min(760px, 100%);
+				padding: 28px 30px;
+				border-radius: 22px;
+				background: rgba(16, 18, 26, 0.78);
+				backdrop-filter: blur(18px);
+				border: 1px solid rgba(255, 255, 255, 0.14);
+				box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+			}
+			h1 {
+				margin: 0 0 10px;
+				font-size: 1.65rem;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+			}
+			p {
+				margin: 0;
+				color: rgba(255, 255, 255, 0.75);
+				line-height: 1.62;
+				font-size: 0.92rem;
+				max-width: 70ch;
+			}
+		</style>
+	</head>
+	<body>
+		<main class="sheet">
+			<h1>Welcome to cgEDU</h1>
+			<p>
+				Enter a title, topic, or URL in the bar above to browse books and
+				educational resources.
+			</p>
+		</main>
+	</body>
+</html>

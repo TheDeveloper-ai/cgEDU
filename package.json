@@ -1,0 +1,51 @@
+{
+  "name": "scramjet-root",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "keywords": [],
+  "author": "Mercury Workshop",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "node --no-warnings=ExperimentalWarning devserver.ts",
+    "build": "node --no-warnings=ExperimentalWarning build.ts",
+    "lint": "node packages/core/node_modules/typescript/bin/tsc --noEmit --skipLibCheck -p tsconfig.json",
+    "cv": "node --no-warnings=ExperimentalWarning packages/cv/main.ts"
+  },
+  "ava": {
+    "files": ["tests/ci/**/*.js"],
+    "verbose": true
+  },
+  "devDependencies": {
+    "@fastify/deepmerge": "^3.2.1",
+    "@mercuryworkshop/wisp-js": "0.4.1",
+    "@rsdoctor/rspack-plugin": "^1.4.0",
+    "@rspack/cli": "^1.5.8",
+    "@rspack/core": "^1.5.8",
+    "ava": "^6.4.1",
+    "chafa-wasm": "^0.3.1",
+    "chalk": "^5.6.2",
+    "eslint": "^10.2.0",
+    "glob": "^13.0.6",
+    "rspack-merge": "^1.0.1",
+    "ts-checker-rspack-plugin": "^1.1.6",
+    "tsc-alias": "^1.8.16",
+    "vite": "^7.3.0"
+  },
+  "dependencies": {
+    "prettier": "^3.6.2"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/controller",
+    "packages/utils",
+    "packages/bootstrap",
+    "packages/create-proxy-app",
+    "packages/demo",
+    "packages/rpc",
+    "packages/runway"
+  ],
+  "overrides": {
+    "htmlparser2": "12.0.0"
+  }
+}

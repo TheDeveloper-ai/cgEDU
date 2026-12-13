@@ -1,6 +1,7 @@
 import { css, type Component, createState } from "dreamland/core";
 import {
 	CatchEscapedLinksPlugin,
+	ManagedPlugin,
 	UrlWatcherPlugin,
 } from "@mercuryworkshop/scramjet-utils";
 import { versionInfo } from "@mercuryworkshop/scramjet";
@@ -9,6 +10,76 @@ import { demoSettingsStore, normalizeHomeUrl } from "../store";
 import { uiState } from "../themeStore";
 import homepage from "./homepage.html?raw";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
+
+function escapeHtml(input: string): string {
+	return input
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("'", "&#39;");
+}
+
+class RequestErrorPlugin extends ManagedPlugin {
+	constructor() {
+		super("cgedu-request-error", []);
+	}
+
+	install(frame: Frame): void {
+		super.install(frame);
+		this.tap(frame.hooks.error.request, (context, props) => {
+			props.suppressError = true;
+
+			const dest = context.rawrequest.destination;
+			const isNavigation = dest === "document" || dest === "iframe";
+			if (!isNavigation) {
+				props.setResponse = {
+					body: "",
+					status: 502,
+					statusText: "Bad Gateway",
+					headers: [],
+				};
+				return;
+			}
+
+			const reason =
+				context.error instanceof Error
+					? context.error.message
+					: String(context.error || "Unable to connect to remote host");
+			const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Unable to reach page - cgEDU</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#050507;color:#eef2f7;font-family:Inter,system-ui,-apple-system,sans-serif}
+.card{max-width:460px;width:100%;padding:28px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+h1{margin:0 0 8px;font-size:1.2rem;font-weight:700}
+p{margin:0 0 14px;font-size:.9rem;line-height:1.5;color:rgba(238,242,247,.72);word-break:break-word}
+.reason{padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);font-family:monospace;font-size:.78rem;color:rgba(238,242,247,.82)}
+button{margin-top:16px;padding:9px 18px;border:none;border-radius:10px;background:#fff;color:#090c10;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>This page couldn't be loaded</h1>
+<p>The remote server could not be reached or failed to complete the secure connection.</p>
+<div class="reason">${escapeHtml(reason)}</div>
+<button type="button" onclick="location.reload()">Try again</button>
+</div>
+</body>
+</html>`;
+			props.setResponse = {
+				body: html,
+				status: 502,
+				statusText: "Bad Gateway",
+				headers: [["content-type", "text/html; charset=utf-8"]],
+			};
+		});
+	}
+}
 
 export const browserState = createState({
 	url: demoSettingsStore.homeUrl,
@@ -253,8 +324,14 @@ const BrowserView: Component<
 			(url) =>
 				new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
 		);
+		const requestErrorPlugin = new RequestErrorPlugin();
 		browserState.frame = controller.createFrame(this.frameel, {
-			plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
+			plugins: [
+				cachePlugin,
+				urlWatcher,
+				catchEscapedLinks,
+				requestErrorPlugin,
+			],
 		});
 
 		let realHomepage = homepage;

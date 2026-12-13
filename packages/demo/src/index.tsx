@@ -12,6 +12,21 @@ let app = document.getElementById("app")!;
 let controller: InstanceType<typeof Controller>;
 const cachePlugin = new HttpCachePlugin();
 
+const originalConsoleError = console.error.bind(console);
+const TRANSIENT_TRANSPORT_ERROR_RE =
+	/^(Request ".*" failed with error code \d+:|Websocket ".*" encountered error code \d+:)/;
+
+console.error = (...args: unknown[]) => {
+	if (
+		typeof args[0] === "string" &&
+		TRANSIENT_TRANSPORT_ERROR_RE.test(args[0])
+	) {
+		console.debug(...args);
+		return;
+	}
+	originalConsoleError(...args);
+};
+
 export function getTransport(): LibcurlClient | EpoxyClient {
 	const wispUrl = demoSettingsStore.wispUrl;
 	switch (demoSettingsStore.transport) {

@@ -1,6 +1,20 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { rspack } from "@rspack/core";
 import { build as viteBuild } from "vite";
-import rspackConfig from "./rspack.config.ts";
+
+const wasmStubPath = path.resolve("packages/core/dist/scramjet.wasm");
+try {
+	await fs.access(wasmStubPath);
+} catch {
+	await fs.mkdir(path.dirname(wasmStubPath), { recursive: true });
+	await fs.writeFile(
+		wasmStubPath,
+		Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00])
+	);
+}
+
+const { default: rspackConfig } = await import("./rspack.config.ts");
 
 const DEMO_CONFIGS = new Set([
 	"scramjet-iife",

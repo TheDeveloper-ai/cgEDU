@@ -1,10 +1,14 @@
 import fs from "node:fs/promises";
+import path from "node:path";
 import { execSync } from "node:child_process";
 import http from "node:http";
 import chalk from "chalk";
 import { createServer } from "vite";
 import { rspack } from "@rspack/core";
-import { server as wisp } from "@mercuryworkshop/wisp-js/server";
+import {
+	server as wisp,
+	logging as wispLogging,
+} from "@mercuryworkshop/wisp-js/server";
 import {
 	normalizeWebsocketUrl,
 	warnOnUrlEscape,
@@ -12,7 +16,19 @@ import {
 	black,
 	printBanner,
 } from "./devlib.ts";
-import rspackConfig from "./rspack.config.ts";
+
+const wasmStubPath = path.resolve("packages/core/dist/scramjet.wasm");
+try {
+	await fs.access(wasmStubPath);
+} catch {
+	await fs.mkdir(path.dirname(wasmStubPath), { recursive: true });
+	await fs.writeFile(
+		wasmStubPath,
+		Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00])
+	);
+}
+
+const { default: rspackConfig } = await import("./rspack.config.ts");
 
 const image = await fs.readFile("./assets/scramjet-mini-noalpha.png");
 
@@ -68,6 +84,7 @@ await new Promise<void>((resolve, reject) => {
 	});
 });
 
+wispLogging.set_level(wispLogging.ERROR);
 wisp.options.allow_private_ips = true;
 wisp.options.allow_loopback_ips = true;
 
